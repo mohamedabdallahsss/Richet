@@ -10,7 +10,7 @@ from PIL import Image
 import pytesseract
 import pdfplumber
 
-from openai import OpenAI
+import ollama
 from dotenv import load_dotenv
 load_dotenv()
 
@@ -22,10 +22,10 @@ app = FastAPI()
 BASE_DIR = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
-# ------------------ OpenAI client ------------------
+# ------------------ Ollama client ------------------
 
-# Make sure OPENAI_API_KEY is set in your environment
-client = OpenAI(api_key=os.getenv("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"))
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1")
+client = ollama.Client(host=os.getenv("OLLAMA_HOST", "http://localhost:11434"))
 
 # --------- Temporary In-Memory Restaurant (for demo only) ---------
 
@@ -148,16 +148,15 @@ Rules:
 - Return ONLY JSON, no markdown, no extra text.
 """
 
-    response = client.chat.completions.create(
-        model="gpt-4.1-mini",  # adjust model as needed
+    response = client.chat(
+        model=OLLAMA_MODEL,  # adjust model as needed
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
         ],
-        response_format={"type": "json_object"}  # helps enforce JSON
     )
 
-    content = response.choices[0].message.content
+    content = response.get("message", {}).get("content", "")
 
     # Sometimes with json_object format, the model wraps in an object.
     # We normalize so that what we return is always a JSON string for a list.
