@@ -24,8 +24,30 @@ templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
 # ------------------ Ollama client ------------------
 
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3")
 client = ollama.Client(host=os.getenv("OLLAMA_HOST", "http://localhost:11434"))
+
+
+def _chat_with_ollama(messages: list[dict]) -> dict:
+    """Call Ollama chat API with clearer errors for missing models."""
+
+    try:
+        return client.chat(
+            model=OLLAMA_MODEL,
+            messages=messages,
+        )
+    except Exception as exc:  # noqa: BLE001 - we need to inspect the error message
+        error_text = str(exc).lower()
+        if "not found" in error_text or "404" in error_text:
+            raise ValueError(
+                (
+                    f"Ollama model '{OLLAMA_MODEL}' is not available. "
+                    f"Install it with `ollama pull {OLLAMA_MODEL}` or set the "
+                    "OLLAMA_MODEL environment variable to a model present on the Ollama server."
+                )
+            ) from exc
+
+        raise
 
 # --------- Temporary In-Memory Restaurant (for demo only) ---------
 
@@ -148,8 +170,7 @@ Rules:
 - Return ONLY JSON, no markdown, no extra text.
 """
 
-    response = client.chat(
-        model=OLLAMA_MODEL,  # adjust model as needed
+    response = _chat_with_ollama(
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
