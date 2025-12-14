@@ -24,7 +24,7 @@ templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
 # ------------------ Ollama client ------------------
 
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "mistral")
 client = ollama.Client(host=os.getenv("OLLAMA_HOST", "http://localhost:11434"))
 
 
@@ -43,7 +43,8 @@ def _chat_with_ollama(messages: list[dict]) -> dict:
                 (
                     f"Ollama model '{OLLAMA_MODEL}' is not available. "
                     f"Install it with `ollama pull {OLLAMA_MODEL}` or set the "
-                    "OLLAMA_MODEL environment variable to a model present on the Ollama server."
+                    "OLLAMA_MODEL environment variable to a model present on the Ollama server "
+                    "(for example, export OLLAMA_MODEL=mistral)."
                 )
             ) from exc
 

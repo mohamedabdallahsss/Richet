@@ -7,6 +7,12 @@
 
 <form method="post" enctype="multipart/form-data"
       class="bg-white p-4 rounded shadow mb-6">
+    <p class="text-sm text-gray-600 mb-3">
+        The server uses the <code>OLLAMA_MODEL</code> environment variable (defaults to
+        <code>mistral</code>) for AI parsing. If you see a missing-model error, install the
+        model with <code>ollama pull &lt;model&gt;</code> or export a different
+        <code>OLLAMA_MODEL</code> before starting the app.
+    </p>
     <label class="block mb-2 text-sm font-medium">
         Choose image or PDF:
     </label>
