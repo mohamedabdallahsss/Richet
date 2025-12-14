@@ -42,7 +42,7 @@ def _chat_with_ollama(messages: list[dict]) -> dict:
             raise ValueError(
                 (
                     f"Ollama model '{OLLAMA_MODEL}' is not available. "
-                    "Install it with `ollama pull {OLLAMA_MODEL}` or set the "
+                    f"Install it with `ollama pull {OLLAMA_MODEL}` or set the "
                     "OLLAMA_MODEL environment variable to a model present on the Ollama server."
                 )
             ) from exc
